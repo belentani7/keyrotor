@@ -1,0 +1,2 @@
+[console_scripts]
+keyrotor = keyrotor.__main__:main
