@@ -50,3 +50,21 @@ Registro brand y product. Pre-ship checklist obligatoria:
 ## Convenciones de commit
 
 `type(scope): summary` (feat, fix, docs, chore, refactor, test, perf, style).
+
+
+## Política de contexto (ahorro de tokens)
+
+1. Lee `INDEX.md` primero. NO escanees el repo entero.
+2. Localiza con `Select-String` (PowerShell 5.1, sin ripgrep); abre solo el archivo/rango necesario.
+3. Presupuesto por turno: retrieval =2 k, mapa =1 k, trabajo =8 k, total =16 k.
+4. Revisa con `git diff --stat` y luego `git diff -- <path>`. Nunca archivos completos.
+5. No leas lockfiles, node_modules, dist, build, .next, coverage, binarios.
+6. /compact al superar 60 % de la ventana; /clear entre tareas distintas.
+
+Búsqueda zero-token antes de abrir nada:
+```powershell
+Select-String -Path src\**\* -Pattern "symbol"        # localiza archivos
+Select-String -Path src\**\* -Pattern "symbol" -Context 3   # solo hunks relevantes
+git diff --stat                                       # qué cambió, sin contenido
+git diff -- src/file.py                               # diff dirigido
+```
