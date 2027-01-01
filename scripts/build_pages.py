@@ -2,13 +2,14 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import json
 import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "dist"
 PAGES = ("index.html", "docs.html", "accesibilidad.html", "privacidad.html", "404.html", "ampliacion.html")
-PUBLIC = PAGES + ("README.md", "LICENSE")
+PUBLIC = PAGES + ("README.md", "LICENSE", "site.webmanifest")
 
 class Page(HTMLParser):
     def __init__(self):
@@ -36,6 +37,9 @@ class Page(HTMLParser):
 
 def main():
     allowed = set(PUBLIC)
+    manifest = json.loads((ROOT / "site.webmanifest").read_text(encoding="utf-8"))
+    if manifest.get("start_url") != "./" or manifest.get("scope") != "./":
+        raise ValueError("Manifest must remain scoped to the Keyrotor project path")
     for name in PAGES:
         source = (ROOT / name).read_text(encoding="utf-8")
         page = Page()
